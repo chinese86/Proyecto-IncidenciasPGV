@@ -2,36 +2,34 @@ package es.pgvcanarias.sat.model;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import es.pgvcanarias.sat.model.IncidentStatus;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class Incident {
-    private int id;
-    private String description;
-    private LocalDateTime createdAt;
-    private String createdBy;
+    private static final AtomicLong idGenerator = new AtomicLong(1);
+
+    private final long id;
+    private final User user;
+    private final String description;
     private IncidentStatus status;
+    private final String date;
 
-    public Incident(int id, String description, String createdBy) {
+    public Incident(long id, IncidentStatus status, User user, String date, String description) {
         this.id = id;
+        this.status = status;
+        this.user = user;
+        this.date = date;
         this.description = description;
-        this.createdAt = LocalDateTime.now();
-        this.createdBy = createdBy;
-        this.status = IncidentStatus.OPEN;
     }
 
-    public int getId() { return id; }
+
+
+
+    // GETTERS
+    public long getId() { return id; }
+    public User getUser() { return user; }
     public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public String getCreatedBy() { return createdBy; }
     public IncidentStatus getStatus() { return status; }
-    public void setStatus(IncidentStatus status) { this.status = status; }
+    public String getDate() { return date; }
 
-    @Override
-    public String toString() {
-        return String.format("ID:%d | %s | %s | %s | %s",
-                id, status, createdBy,
-                createdAt.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
-                description);
-    }
+    public void setStatus(IncidentStatus status) { this.status = status; }
 }

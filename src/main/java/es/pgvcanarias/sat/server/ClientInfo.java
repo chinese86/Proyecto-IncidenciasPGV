@@ -1,22 +1,22 @@
 package es.pgvcanarias.sat.server;
 
-import es.pgvcanarias.sat.common.Role;
 import es.pgvcanarias.sat.model.User;
+import java.net.Socket;
 
 public class ClientInfo {
-    public final String remoteAddress;
-    public final int remotePort;
-    public User user;
-    public Role role;
+    private final Socket socket;
+    private User user;
 
-    public ClientInfo(String addr, int port) {
-        this.remoteAddress = addr;
-        this.remotePort = port;
+    public ClientInfo(Socket socket) {
+        this.socket = socket;
     }
+
+    public void setUser(User user) { this.user = user; }
+    public User getUser() { return user; }
 
     @Override
     public String toString() {
-        return (user != null ? user.getUsername() + " " : "") +
-                remoteAddress + ":" + remotePort;
+        String name = (user != null ? user.getUsername() + " (" + user.getRole() + ")" : "ANÓNIMO");
+        return name + " " + socket.getInetAddress().getHostAddress() + ":" + socket.getPort();
     }
 }

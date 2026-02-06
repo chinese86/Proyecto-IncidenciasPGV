@@ -1,58 +1,28 @@
 package es.pgvcanarias.sat.server;
 
 import es.pgvcanarias.sat.model.Incident;
+import es.pgvcanarias.sat.model.User;
 import es.pgvcanarias.sat.model.IncidentStatus;
-import java.util.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.io.*;
-
+import java.util.concurrent.atomic.AtomicLong;
 
 public class IncidentManager {
-    private final Map<Integer, Incident> incidents = new ConcurrentHashMap<>();
-    private final AtomicInteger nextId = new AtomicInteger(1);
+    private final ConcurrentHashMap<Long, Incident> incidents = new ConcurrentHashMap<>();
+    private final AtomicLong idGenerator = new AtomicLong(1);
 
-    // Métodos sincronizados para concurrencia
-    public synchronized int createIncident(String user, String description) {
-        int id = nextId.getAndIncrement();
-        Incident inc = new Incident(id, description, user);
+    public long createIncident(User user, String description) {
+        long id = idGenerator.getAndIncrement();
+        String date = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        Incident inc = new Incident(id, IncidentStatus.OPEN, user, date, description);  // ← 5 PARAMS
         incidents.put(id, inc);
-        saveToFile(); // Para ampliación
         return id;
     }
 
-    public synchronized List<Incident> listIncidents() {
+    public List<Incident> getIncidents() {  // ← PUBLIC Y List<Incident>
         return new ArrayList<>(incidents.values());
-    }
-
-    public synchronized boolean editIncident(int id, String newDescription) {
-        Incident inc = incidents.get(id);
-        if (inc != null && inc.getStatus() == IncidentStatus.OPEN) {
-            inc.setDescription(newDescription);
-            saveToFile();
-            return true;
-        }
-        return false;
-    }
-
-    public synchronized boolean closeIncident(int id) {
-        Incident inc = incidents.get(id);
-        if (inc != null) {
-            inc.setStatus(IncidentStatus.CLOSED);
-            saveToFile();
-            return true;
-        }
-        return false;
-    }
-
-    // Persistencia básica (ampliación)
-    private static final String DATA_FILE = "incidencias.json";
-    public void loadFromFile() {
-        // TODO: implementar con Gson (después)
-    }
-
-    private void saveToFile() {
-        // TODO: implementar con Gson (después)
-        System.out.println("Guardando " + incidents.size() + " incidencias...");
     }
 }
