@@ -2,12 +2,7 @@ package es.pgvcanarias.sat.server;
 
 import es.pgvcanarias.sat.common.Role;
 import es.pgvcanarias.sat.model.Incident;
-import es.pgvcanarias.sat.server.IncidentManager;
-import es.pgvcanarias.sat.model.Incident;
 import es.pgvcanarias.sat.model.User;
-import es.pgvcanarias.sat.server.ClientInfo;
-import es.pgvcanarias.sat.server.AuthService;
-import es.pgvcanarias.sat.server.IncidentManager;
 import java.io.*;
 import java.net.Socket;
 import java.util.List;
@@ -72,7 +67,7 @@ public class ClientHandler implements Runnable {
                         if (user != null) {
                             clientInfo.setUser(user);
                             out.println("OK LOGIN OK - Rol: " + user.getRole());
-                            System.out.println("✅ [" + clientInfo + "] AUTENTICADO (" + user.getRole() + ")");
+                            System.out.println("[" + clientInfo + "] AUTENTICADO (" + user.getRole() + ")");
                         } else {
                             out.println("ERROR Credenciales incorrectas");
                         }
@@ -95,16 +90,34 @@ public class ClientHandler implements Runnable {
                     List<Incident> incidents = incidentManager.getIncidents();
                     out.println("OK " + incidents.size());
                     for (Incident inc : incidents) {
-                        out.println("ID:" + inc.getId() + " " + inc.getStatus() + " " + inc.getUser().getUsername() + " " + inc.getDate() + " " + inc.getDescription());
+                        out.println(String.format("ID:%d | %s | %s | Estado: %s | Usuario: %s",
+                                inc.getId(),
+                                inc.getDescription(),
+                                inc.getDate(),
+                                inc.getStatus(),
+                                inc.getUser().getUsername()));
                     }
                     out.println("END");
                 } else if (command.startsWith("ALTA ")) {
-                    String description = command.substring(5);
-                    if (!description.trim().isEmpty()) {
-                        long id = incidentManager.createIncident(user, description);
-                        out.println("OK INCIDENCIA CREADA ID: " + id);
+                    String description = command.substring(5).trim();
+                    if (!description.isEmpty()) {
+                        long incidentId = incidentManager.createIncident(user, description);
+                        out.println("OK Incidencia creada con ID: " + incidentId);
                     } else {
-                        out.println("ERROR Descripción requerida");
+                        out.println("ERROR Descripción vacía");
+                    }
+                } else if (command.startsWith("CERRAR ")) {
+                    String idStr = command.substring(7).trim();
+                    try {
+                        long id = Long.parseLong(idStr);
+                        if (incidentManager.closeIncident(id)) {
+                            out.println("OK Incidencia " + id + " cerrada correctamente");
+                            System.out.println("🔒 [" + clientInfo + "] INCIDENCIA CERRADA: " + id);
+                        } else {
+                            out.println("ERROR Incidencia no encontrada o ya está cerrada");
+                        }
+                    } catch (NumberFormatException e) {
+                        out.println("ERROR ID de incidencia inválido");
                     }
                 } else {
                     out.println("ERROR Comando desconocido o sin permisos");

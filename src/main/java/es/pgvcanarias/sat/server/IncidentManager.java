@@ -16,13 +16,22 @@ public class IncidentManager {
 
     public long createIncident(User user, String description) {
         long id = idGenerator.getAndIncrement();
-        String date = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-        Incident inc = new Incident(id, IncidentStatus.OPEN, user, date, description);  // ← 5 PARAMS
+        String date = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        Incident inc = new Incident(id, IncidentStatus.OPEN, user, date, description);
         incidents.put(id, inc);
         return id;
     }
 
-    public List<Incident> getIncidents() {  // ← PUBLIC Y List<Incident>
+    public boolean closeIncident(long id) {
+        Incident incident = incidents.get(id);
+        if (incident != null && incident.getStatus() == IncidentStatus.OPEN) {
+            incident.setStatus(IncidentStatus.CLOSED);
+            return true;
+        }
+        return false;
+    }
+
+    public List<Incident> getIncidents() {
         return new ArrayList<>(incidents.values());
     }
 }
